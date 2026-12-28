@@ -1,2 +1,114 @@
 # gin-vue-admin-lab
-gin-vue-admin 实践
+
+记录 gin-vue-admin 的使用方法、特性和实践过程。
+
+## 实践环境
+
+- 源码目录：`/Users/david/Documents/code/gopath/gin-vue-admin`
+- 版本基线：`v2.9.2-stable` 标签，当前为 detached HEAD 状态。
+- 当前仓库仅保存实践记录，以下命令均在源码仓库对应目录执行。
+- Go：`server/go.mod` 声明 `go 1.24.0`、`toolchain go1.24.2`，建议安装 Go 1.24.2 或兼容的更新版本。
+- Node.js：推荐使用 Node.js 24 LTS，配套使用 npm。当前前端使用 Vite 8，不要直接沿用上游 README 中的 Node.js 18 环境说明。
+- 数据库：使用 MySQL 时，提前启动数据库服务，使用 InnoDB 引擎；只体验功能也可以在初始化页面选择 SQLite。
+- Redis、MongoDB：默认均未启用，基础启动无需安装。
+
+检查本机环境：
+
+```bash
+go version
+node --version
+npm --version
+```
+
+## 1. 首次安装依赖
+
+后端依赖：
+
+```bash
+cd /Users/david/Documents/code/gopath/gin-vue-admin/server
+go mod download
+```
+
+如果 Go 依赖下载较慢，可以仅对本次命令指定代理：
+
+```bash
+GOPROXY=https://goproxy.cn,direct go mod download
+```
+
+上游 README 使用 `go generate` 安装后端依赖；该命令还会通过 `go env -w` 持久修改 Go 环境配置，并执行 `go mod tidy`。这里只下载现有依赖，推荐使用 `go mod download`。
+
+前端依赖：
+
+```bash
+cd /Users/david/Documents/code/gopath/gin-vue-admin/web
+npm install
+```
+
+依赖安装通常只在首次使用或依赖变更后执行，无需每次启动都执行。
+
+## 2. 启动后端
+
+在终端一执行并保持运行：
+
+```bash
+cd /Users/david/Documents/code/gopath/gin-vue-admin/server
+go run . -c config.yaml
+```
+
+显式指定 `config.yaml`，确保使用预期配置。请在 `server/` 下运行，项目还会使用相对路径读取资源。
+
+- 默认地址：<http://127.0.0.1:8888>
+- 健康检查：<http://127.0.0.1:8888/health>
+- Swagger：<http://127.0.0.1:8888/swagger/index.html>
+- 停止服务：在对应终端按 `Ctrl+C`。
+
+在另一个终端验证后端是否启动：
+
+```bash
+curl -fsS http://127.0.0.1:8888/health
+```
+
+预期返回 `"ok"`。健康检查仅代表 HTTP 服务可访问，不代表数据库已初始化。
+
+## 3. 启动前端
+
+在终端二执行并保持运行：
+
+```bash
+cd /Users/david/Documents/code/gopath/gin-vue-admin/web
+npm run serve
+```
+
+- 默认地址：<http://127.0.0.1:8080>，实际以终端输出为准。
+- `npm run dev` 与 `npm run serve` 执行相同的开发启动脚本，日常统一使用 `npm run serve` 即可。
+- 启动脚本会打开官方文档，Vite 也会自动打开前端页面，属于现有脚本行为。
+- 停止服务：在对应终端按 `Ctrl+C`。
+
+开发环境配置位于 `web/.env.development`：前端默认使用 `8080`，将 `/api` 请求代理到 `http://127.0.0.1:8888`，并移除 `/api` 前缀。如果修改后端端口，需要同步修改其中的 `VITE_SERVER_PORT`，然后重启前端。
+
+## 4. 首次初始化数据库
+
+依赖安装不等于数据库初始化。首次运行时，先启动后端和前端，再执行以下步骤：
+
+1. 打开 <http://127.0.0.1:8080/#/init>。
+2. 确认初始化须知，设置管理员密码。
+3. 选择数据库类型，填写连接信息。使用 MySQL 时填写实际的主机、端口、用户名、密码和数据库名，例如数据库名 `gva`；初始化账号需要有建库、建表和写入数据的权限。
+4. 提交初始化，等待系统创建数据库、表和初始数据，并回写 `server/config.yaml`。
+5. 完成后进入登录页，使用 `admin` 和初始化时设置的管理员密码登录。
+
+首次使用页面初始化前，保留源码中空的数据库连接配置，通过初始化页面填写。已有可用数据库配置时，无需重复初始化；数据库连接失败时应检查服务、地址和凭据。
+
+只体验功能且不准备独立数据库时，可以选择 SQLite，填写数据库名和可写的数据库目录，无需启动 MySQL 服务。
+
+## 5. 日常启动速查
+
+数据库已初始化、依赖已安装后，确保所选数据库服务可用，在两个终端分别执行：
+
+| 操作 | 执行目录 | 命令 |
+| --- | --- | --- |
+| 启动后端 | `/Users/david/Documents/code/gopath/gin-vue-admin/server` | `go run . -c config.yaml` |
+| 启动前端 | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `npm run serve` |
+
+然后访问 <http://127.0.0.1:8080>。
+
+以上步骤依据当前版本的 `server/main.go`、`server/core/viper.go`、数据库初始化实现、`web/package.json`、`web/.env.development` 和 `web/vite.config.js` 整理，尚未在本实践仓库执行依赖安装或启动联调。
