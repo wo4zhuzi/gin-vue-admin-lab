@@ -1,16 +1,22 @@
 # gin-vue-admin-lab
 
-记录 gin-vue-admin 的使用方法、特性和实践过程。
+以 Gin-Vue-Admin v3 官方文档为学习主线，基于源码仓库的 `main` 分支记录使用方法、特性和实践过程。
+
+参考资料：[官方文档](https://www.gin-vue-admin.com/guide/start-quickly/initialization.html)、[更新日志](https://www.gin-vue-admin.com/changelog.html)、[源码仓库](https://github.com/flipped-aurora/gin-vue-admin)。
 
 ## 实践环境
 
 - 源码目录：`/Users/david/Documents/code/gopath/gin-vue-admin`
-- 版本基线：`v2.9.2-stable` 标签，当前为 detached HEAD 状态。
+- 实践分支：`main`。
+- 本次核对提交：`882042d0de697161a87a277a31346b9ee304ba21`（2026-12-15）；后续更新源码时，同步记录实践所用提交。
 - 当前仓库仅保存实践记录，以下命令均在源码仓库对应目录执行。
-- Go：`server/go.mod` 声明 `go 1.24.0`、`toolchain go1.24.2`，建议安装 Go 1.24.2 或兼容的更新版本。
-- Node.js：推荐使用 Node.js 24 LTS，配套使用 npm。当前前端使用 Vite 8，不要直接沿用上游 README 中的 Node.js 18 环境说明。
+- Go：当前 `server/go.mod` 声明 `go 1.26.10`，需使用 Go 1.26.10 或兼容的更新版本。
+- Node.js：推荐使用 Node.js 24 LTS。当前前端使用 Vite 8，不要直接沿用上游 README 中的 Node.js 18 环境说明。
+- 包管理器：当前 `web/package.json` 指定 `pnpm@10.34.8`，以下前端命令统一使用该版本。
 - 数据库：使用 MySQL 时，提前启动数据库服务，使用 InnoDB 引擎；只体验功能也可以在初始化页面选择 SQLite。
 - Redis、MongoDB：默认均未启用，基础启动无需安装。
+
+版本标识说明：当前 `main` 的 `web/package.json` 和 Swagger 注释仍标记为 `2.9.2`。本文按 v3 官方文档组织学习内容，具体功能、配置和操作步骤以实践提交的源码及验证结果为准。
 
 检查本机环境：
 
@@ -18,6 +24,14 @@
 go version
 node --version
 npm --version
+```
+
+查看当前源码分支与提交：
+
+```bash
+cd /Users/david/Documents/code/gopath/gin-vue-admin
+git branch --show-current
+git rev-parse HEAD
 ```
 
 ## 1. 首次安装依赖
@@ -37,14 +51,21 @@ GOPROXY=https://goproxy.cn,direct go mod download
 
 上游 README 使用 `go generate` 安装后端依赖；该命令还会通过 `go env -w` 持久修改 Go 环境配置，并执行 `go mod tidy`。这里只下载现有依赖，推荐使用 `go mod download`。
 
+首次配置 pnpm（已安装对应版本时可跳过）：
+
+```bash
+npm install --global pnpm@10.34.8
+pnpm --version
+```
+
 前端依赖：
 
 ```bash
 cd /Users/david/Documents/code/gopath/gin-vue-admin/web
-npm install
+pnpm install
 ```
 
-依赖安装通常只在首次使用或依赖变更后执行，无需每次启动都执行。
+依赖安装通常只在首次使用、切换版本或依赖变更后执行，无需每次启动都执行。从原标签切换到 `main` 后，应重新执行以上依赖安装命令。
 
 ## 2. 启动后端
 
@@ -76,11 +97,11 @@ curl -fsS http://127.0.0.1:8888/health
 
 ```bash
 cd /Users/david/Documents/code/gopath/gin-vue-admin/web
-npm run serve
+pnpm run serve
 ```
 
 - 默认地址：<http://127.0.0.1:8080>，实际以终端输出为准。
-- `npm run dev` 与 `npm run serve` 执行相同的开发启动脚本，日常统一使用 `npm run serve` 即可。
+- `pnpm run dev` 与 `pnpm run serve` 执行相同的开发启动脚本，日常统一使用 `pnpm run serve` 即可。
 - 启动脚本会打开官方文档，Vite 也会自动打开前端页面，属于现有脚本行为。
 - 停止服务：在对应终端按 `Ctrl+C`。
 
@@ -107,8 +128,8 @@ npm run serve
 | 操作 | 执行目录 | 命令 |
 | --- | --- | --- |
 | 启动后端 | `/Users/david/Documents/code/gopath/gin-vue-admin/server` | `go run . -c config.yaml` |
-| 启动前端 | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `npm run serve` |
+| 启动前端 | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `pnpm run serve` |
 
 然后访问 <http://127.0.0.1:8080>。
 
-以上步骤依据当前版本的 `server/main.go`、`server/core/viper.go`、数据库初始化实现、`web/package.json`、`web/.env.development` 和 `web/vite.config.js` 整理，尚未在本实践仓库执行依赖安装或启动联调。
+以上步骤参考 v3 官方文档，并对照上述 `main` 提交的 `server/main.go`、`server/core/viper.go`、数据库初始化实现、`web/package.json`、`web/.env.development` 和 `web/vite.config.js` 整理，尚未执行该提交的依赖安装或启动联调。
