@@ -4,17 +4,22 @@
 
 参考资料：[官方文档](https://www.gin-vue-admin.com/guide/start-quickly/initialization.html)、[更新日志](https://www.gin-vue-admin.com/changelog.html)、[源码仓库](https://github.com/flipped-aurora/gin-vue-admin)。
 
+## 配套文档
+
+- [使用 Docker 安装 MySQL](docs/docker-mysql.md)：启动 MySQL、持久化数据，并接入 GVA 初始化页面。
+- [使用 Docker 安装 Redis](docs/docker-redis.md)：启动 Redis、配置密码和持久化，并在 GVA 中启用。
+
 ## 实践环境
 
 - 源码目录：`/Users/david/Documents/code/gopath/gin-vue-admin`
 - 实践分支：`main`。
 - 本次核对提交：`882042d0de697161a87a277a31346b9ee304ba21`（2026-12-15）；后续更新源码时，同步记录实践所用提交。
-- 当前仓库仅保存实践记录，以下命令均在源码仓库对应目录执行。
+- 当前仓库仅保存实践记录，本 README 中的项目命令在源码仓库对应目录执行；配套 Docker 文档会单独说明工作目录。
 - Go：当前 `server/go.mod` 声明 `go 1.26.10`，需使用 Go 1.26.10 或兼容的更新版本。
 - Node.js：推荐使用 Node.js 24 LTS。当前前端使用 Vite 8，不要直接沿用上游 README 中的 Node.js 18 环境说明。
 - 包管理器：当前 `web/package.json` 指定 `pnpm@10.34.8`，以下前端命令统一使用该版本。
-- 数据库：使用 MySQL 时，提前启动数据库服务，使用 InnoDB 引擎；只体验功能也可以在初始化页面选择 SQLite。
-- Redis、MongoDB：默认均未启用，基础启动无需安装。
+- 数据库：使用 MySQL 时，先按 [Docker 安装文档](docs/docker-mysql.md)启动数据库，使用 InnoDB 引擎；只体验功能也可以在初始化页面选择 SQLite。
+- Redis、MongoDB：默认均未启用，基础启动无需安装；需要 Redis 时参考 [Docker 安装文档](docs/docker-redis.md)。
 
 版本标识说明：当前 `main` 的 `web/package.json` 和 Swagger 注释仍标记为 `2.9.2`。本文按 v3 官方文档组织学习内容，具体功能、配置和操作步骤以实践提交的源码及验证结果为准。
 
