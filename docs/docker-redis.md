@@ -1,6 +1,6 @@
 # 使用 Docker 安装 Redis
 
-使用 Docker Compose 启动 Redis 7.4，为本机运行的 Gin-Vue-Admin 提供可选缓存服务。配置密码认证、AOF 持久化和健康检查，端口仅映射到 `127.0.0.1:6379`。
+使用 Docker Compose 启动 Redis 7.2，为本机运行的 Gin-Vue-Admin 提供可选缓存服务。配置密码认证、AOF 持久化和健康检查，端口仅映射到 `127.0.0.1:6379`。
 
 GVA 当前默认 `system.use-redis: false`，只学习基础功能时可以先不安装；需要 Redis 时按本篇安装并显式启用。
 
@@ -37,7 +37,7 @@ name: gva-lab-redis
 
 services:
   redis:
-    image: redis:7.4
+    image: redis:7.2
     restart: unless-stopped
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}
@@ -73,7 +73,7 @@ docker compose up -d --wait --wait-timeout 120
 docker compose ps
 ```
 
-预期服务显示为 `healthy`。`REDISCLI_AUTH` 供容器内的 `redis-cli` 自动认证，服务端密码由 `--requirepass` 设置。`redis:7.4` 跟踪 7.4 系列补丁；需要严格复现镜像时，记录实际镜像 digest。
+预期服务显示为 `healthy`。`REDISCLI_AUTH` 供容器内的 `redis-cli` 自动认证，服务端密码由 `--requirepass` 设置。`redis:7.2` 跟踪 7.2 系列补丁；需要严格复现镜像时，记录实际镜像 digest。
 
 ## 3. 验证连接与持久化配置
 
