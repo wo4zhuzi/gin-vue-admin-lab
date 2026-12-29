@@ -17,7 +17,7 @@
 - 当前仓库仅保存实践记录，本 README 中的项目命令在源码仓库对应目录执行；配套 Docker 文档会单独说明工作目录。
 - Go：当前 `server/go.mod` 声明 `go 1.26.10`，需使用 Go 1.26.10 或兼容的更新版本。
 - Node.js：推荐使用 Node.js 24 LTS。当前前端使用 Vite 8，不要直接沿用上游 README 中的 Node.js 18 环境说明。
-- 包管理器：当前 `web/package.json` 指定 `pnpm@10.34.8`，以下前端命令统一使用该版本。
+- 包管理器：支持 npm，官方在线文档推荐 pnpm，当前 `web/package.json` 指定 `pnpm@10.34.8`。本文提供 npm 基础用法和 pnpm 可选用法，选择一种使用即可。
 - 数据库：使用 MySQL 时，先按 [Docker 安装文档](docs/docker-mysql.md)启动数据库，使用 InnoDB 引擎；只体验功能也可以在初始化页面选择 SQLite。
 - Redis、MongoDB：默认均未启用，基础启动无需安装；需要 Redis 时参考 [Docker 安装文档](docs/docker-redis.md)。
 
@@ -56,21 +56,37 @@ GOPROXY=https://goproxy.cn,direct go mod download
 
 上游 README 使用 `go generate` 安装后端依赖；该命令还会通过 `go env -w` 持久修改 Go 环境配置，并执行 `go mod tidy`。这里只下载现有依赖，推荐使用 `go mod download`。
 
-首次配置 pnpm（已安装对应版本时可跳过）：
+前端依赖（使用 npm）：
 
 ```bash
-npm install --global pnpm@10.34.8
+cd /Users/david/Documents/code/gopath/gin-vue-admin/web
+npm install
+```
+
+通过 nvm 安装 Node.js 时通常已经附带 npm，可以直接执行以上命令，无需额外安装包管理器。依赖安装通常只在首次使用、切换版本或依赖变更后执行，无需每次启动都执行。从原标签切换到 `main` 后，应重新安装依赖。
+
+### 可选：使用 pnpm 安装依赖和启动
+
+官方在线文档推荐 pnpm，依赖安装通常更快，多个项目还能复用依赖以节省磁盘空间；实际速度取决于网络和缓存。它与 npm 执行同一个前端启动脚本，不代表页面运行速度会更快。
+
+如果想使用 pnpm，在当前 nvm 选定的 Node.js 环境下，先通过 npm 全局安装一次：
+
+```bash
+npm install -g pnpm@10.34.8
 pnpm --version
 ```
 
-前端依赖：
+然后安装前端依赖并启动：
 
 ```bash
 cd /Users/david/Documents/code/gopath/gin-vue-admin/web
 pnpm install
+pnpm run serve
 ```
 
-依赖安装通常只在首次使用、切换版本或依赖变更后执行，无需每次启动都执行。从原标签切换到 `main` 后，应重新执行以上依赖安装命令。
+以后使用 pnpm 时，日常启动只需执行 `pnpm run serve`。nvm 不同 Node.js 版本的全局安装通常相互独立，切换版本后若找不到 pnpm，在该版本下重新安装即可。
+
+同一项目统一使用选定的包管理器及其锁文件：npm 使用 `package-lock.json`，pnpm 使用 `pnpm-lock.yaml`，两者不会互相读取锁文件。已有依赖时切换包管理器，先停止前端并清理 `web/node_modules`，再用选定的工具安装；团队协作时以仓库约定为准。
 
 ## 2. 启动后端
 
@@ -98,15 +114,17 @@ curl -fsS http://127.0.0.1:8888/health
 
 ## 3. 启动前端
 
-在终端二执行并保持运行：
+使用 npm 时，在终端二执行并保持运行：
 
 ```bash
 cd /Users/david/Documents/code/gopath/gin-vue-admin/web
-pnpm run serve
+npm run serve
 ```
 
+若前面已选择 pnpm，将上述启动命令换成 `pnpm run serve`。
+
 - 默认地址：<http://127.0.0.1:8080>，实际以终端输出为准。
-- `pnpm run dev` 与 `pnpm run serve` 执行相同的开发启动脚本，日常统一使用 `pnpm run serve` 即可。
+- `dev` 与 `serve` 执行相同的开发启动脚本，日常使用所选包管理器的 `run serve` 即可。
 - 启动脚本会打开官方文档，Vite 也会自动打开前端页面，属于现有脚本行为。
 - 停止服务：在对应终端按 `Ctrl+C`。
 
@@ -133,7 +151,8 @@ pnpm run serve
 | 操作 | 执行目录 | 命令 |
 | --- | --- | --- |
 | 启动后端 | `/Users/david/Documents/code/gopath/gin-vue-admin/server` | `go run . -c config.yaml` |
-| 启动前端 | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `pnpm run serve` |
+| 启动前端（npm） | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `npm run serve` |
+| 启动前端（pnpm，二选一） | `/Users/david/Documents/code/gopath/gin-vue-admin/web` | `pnpm run serve` |
 
 然后访问 <http://127.0.0.1:8080>。
 
